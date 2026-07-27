@@ -1,0 +1,6 @@
+<script setup>
+import { ref } from 'vue'; import { useAuthStore } from '../stores/auth';
+const auth=useAuthStore(); const sessionId=ref(''); const rows=ref([]);
+async function load(){ const r=await fetch(`/api/lecturer/sessions/${sessionId.value}/feed`,{headers:auth.headers()}); rows.value=await r.json(); }
+async function act(path){ await fetch(`/api/lecturer/sessions/${sessionId.value}/${path}`,{method:'POST',headers:auth.headers()}); await load(); }
+</script><template><main class="min-h-screen bg-slate-100 p-4"><div class="max-w-2xl mx-auto bg-white rounded-3xl p-5"><h1 class="text-2xl font-black">Lecturer Live Feed</h1><input v-model="sessionId" class="border p-3 rounded-xl my-3" placeholder="Session ID"/><button @click="load" class="bg-blue-600 text-white p-3 rounded-xl">Load</button><div class="flex gap-2 my-4"><button @click="act('extend/5')" class="p-2 bg-green-100 rounded-xl">+5 min</button><button @click="act('extend/10')" class="p-2 bg-green-100 rounded-xl">+10 min</button><button @click="act('lock')" class="p-2 bg-red-100 rounded-xl">Lock</button></div><ul><li v-for="r in rows" :key="r.id" class="border-b py-2">{{ r.full_name }} — {{ r.matricule }} — {{ r.status }}</li></ul></div></main></template>
