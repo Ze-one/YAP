@@ -1,0 +1,12 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from .config import get_settings
+from .middleware import CampusNetworkMiddleware
+from .routers import auth, student, lecturer, admin
+s = get_settings()
+app = FastAPI(title='Campus Attendance Platform')
+app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in s.cors_origins.split(',')], allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
+app.add_middleware(CampusNetworkMiddleware)
+app.include_router(auth.router); app.include_router(student.router); app.include_router(lecturer.router); app.include_router(admin.router)
+@app.get('/health')
+async def health(): return {'status':'ok'}
